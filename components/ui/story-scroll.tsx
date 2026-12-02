@@ -1,11 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap, ScrollTrigger } from '@/lib/gsap';
 import { useGSAP } from '@gsap/react';
-
-gsap.registerPlugin(ScrollTrigger);
 
 function cx(...parts: Array<string | undefined | false | null>): string {
   return parts.filter(Boolean).join(' ');
@@ -63,7 +60,7 @@ const FlowArt: React.FC<FlowArtProps> = ({
   className,
   'aria-label': ariaLabel = 'Story scroll',
 }) => {
-  const containerRef = useRef<HTMLElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -129,13 +126,13 @@ const FlowArt: React.FC<FlowArtProps> = ({
   );
 
   return (
-    <main
+    <div
       ref={containerRef}
       aria-label={ariaLabel}
       className={cx('w-full overflow-x-hidden', className)}
     >
       {children}
-    </main>
+    </div>
   );
 };
 

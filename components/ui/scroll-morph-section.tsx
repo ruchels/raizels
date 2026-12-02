@@ -29,7 +29,7 @@ export default function ScrollMorphSection() {
   return (
     <section
       ref={wrapperRef}
-      className="relative w-full h-[450vh]"
+      className="relative w-full h-[340vh]"
       style={{ willChange: "transform" }}
     >
       <div className="sticky top-0 w-full h-screen overflow-hidden bg-[#FAFAFA]">

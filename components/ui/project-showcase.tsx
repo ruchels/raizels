@@ -58,6 +58,8 @@ export function ProjectShowcase() {
   const animationRef = useRef<number | null>(null);
 
   useEffect(() => {
+    if (!isVisible) return;
+
     const lerp = (start: number, end: number, factor: number) => {
       return start + (end - start) * factor;
     };
@@ -77,7 +79,7 @@ export function ProjectShowcase() {
         cancelAnimationFrame(animationRef.current);
       }
     };
-  }, [mousePosition]);
+  }, [mousePosition, isVisible]);
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (containerRef.current) {

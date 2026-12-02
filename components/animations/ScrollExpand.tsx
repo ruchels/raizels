@@ -17,8 +17,8 @@ type Props = {
 
 export const ScrollExpand: React.FC<Props> = ({
   children,
-  initialWidth = "min(70vw, 1100px)",
-  initialHeight = "min(60vh, 720px)",
+  initialWidth: _initialWidth = "min(70vw, 1100px)",
+  initialHeight: _initialHeight = "min(60vh, 720px)",
   initialRadius = 24,
   background = "#0a0a0a",
   stageBackground,
@@ -30,14 +30,19 @@ export const ScrollExpand: React.FC<Props> = ({
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
 
+  const sectionVh = 100 + (parseInt(scrollDistance.replace(/[^0-9]/g, ""), 10) || 180);
+
   useLayoutEffect(() => {
     if (!sectionRef.current || !frameRef.current || !stageRef.current) return;
 
     const ctx = gsap.context(() => {
+      // Animate GPU transform `scale` instead of `width`/`height` to avoid layout reflow on every scroll frame.
       gsap.set(frameRef.current, {
-        width: initialWidth,
-        height: initialHeight,
+        width: "100vw",
+        height: "100vh",
+        scale: 0.72,
         borderRadius: initialRadius,
+        force3D: true,
       });
 
       gsap.timeline({
@@ -51,23 +56,23 @@ export const ScrollExpand: React.FC<Props> = ({
           anticipatePin: 1,
         },
       }).to(frameRef.current, {
-        width: "100vw",
-        height: "100vh",
+        scale: 1,
         borderRadius: 0,
         ease: "power2.inOut",
+        force3D: true,
       });
 
       ScrollTrigger.refresh();
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [initialWidth, initialHeight, initialRadius, scrollDistance]);
+  }, [initialRadius, scrollDistance]);
 
   return (
     <section
       ref={sectionRef}
       className="relative w-full"
-      style={{ height: "260vh" }}
+      style={{ height: `${sectionVh}vh` }}
     >
       <div
         ref={stageRef}

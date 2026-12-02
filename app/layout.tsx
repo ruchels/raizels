@@ -5,6 +5,9 @@ import { SmoothScrollProvider } from "@/components/animations/SmoothScrollProvid
 import { MouseFollower } from "@/components/animations/MouseFollower";
 import { PageReveal } from "@/components/animations/PageTransition";
 import { AssetPreloader } from "@/components/animations/AssetPreloader";
+import { LanguageProvider } from "@/lib/language";
+import { FloatingDock } from "@/components/ui/FloatingDock";
+import { CommandPalette } from "@/components/ui/CommandPalette";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-display",
@@ -60,10 +63,14 @@ export default function RootLayout({
         <div className="noise-overlay" aria-hidden="true" />
         <PageReveal />
         <AssetPreloader />
-        <SmoothScrollProvider>
-          <MouseFollower />
-          {children}
-        </SmoothScrollProvider>
+        <LanguageProvider>
+          <SmoothScrollProvider>
+            <MouseFollower />
+            <FloatingDock />
+            <CommandPalette />
+            {children}
+          </SmoothScrollProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

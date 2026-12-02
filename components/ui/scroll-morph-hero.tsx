@@ -234,10 +234,14 @@ export default function IntroAnimation({ scrollProgress }: IntroAnimationProps =
     }, []);
 
     const scatterPositions = useMemo(() => {
-        return IMAGES.map(() => ({
-            x: (Math.random() - 0.5) * 1500,
-            y: (Math.random() - 0.5) * 1000,
-            rotation: (Math.random() - 0.5) * 180,
+        const seeded = (n: number) => {
+            const x = Math.sin(n * 12.9898) * 43758.5453;
+            return x - Math.floor(x);
+        };
+        return IMAGES.map((_, i) => ({
+            x: (seeded(i + 1) - 0.5) * 1500,
+            y: (seeded(i + 101) - 0.5) * 1000,
+            rotation: (seeded(i + 201) - 0.5) * 180,
             scale: 0.6,
             opacity: 0,
         }));
@@ -250,6 +254,7 @@ export default function IntroAnimation({ scrollProgress }: IntroAnimationProps =
     const morphValueRef = useRef(0);
     const autoRotateRef = useRef(0);
     const isPausedRef = useRef(false);
+    const isVisibleRef = useRef(false);
 
     useEffect(() => {
         morphValueRef.current = morphValue;
@@ -262,16 +267,23 @@ export default function IntroAnimation({ scrollProgress }: IntroAnimationProps =
         const onLeave = () => { isPausedRef.current = false; };
         container.addEventListener("mouseenter", onEnter);
         container.addEventListener("mouseleave", onLeave);
-        return () => {
-            container.removeEventListener("mouseenter", onEnter);
-            container.removeEventListener("mouseleave", onLeave);
-        };
-    }, []);
 
-    useEffect(() => {
-        let rafId: number;
-        let lastTime = performance.now();
+        let rafId: number | null = null;
+        let lastTime = 0;
+
+        const stopRaf = () => {
+            if (rafId != null) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+        };
+
         const tick = (time: number) => {
+            if (!isVisibleRef.current) {
+                rafId = null;
+                return;
+            }
+            if (lastTime === 0) lastTime = time;
             const dt = time - lastTime;
             lastTime = time;
             if (morphValueRef.current >= 0.95 && !isPausedRef.current) {
@@ -280,8 +292,31 @@ export default function IntroAnimation({ scrollProgress }: IntroAnimationProps =
             }
             rafId = requestAnimationFrame(tick);
         };
-        rafId = requestAnimationFrame(tick);
-        return () => cancelAnimationFrame(rafId);
+
+        const startRaf = () => {
+            if (rafId == null && isVisibleRef.current) {
+                lastTime = 0;
+                rafId = requestAnimationFrame(tick);
+            }
+        };
+
+        const io = new IntersectionObserver(
+            (entries) => {
+                const visible = entries.some((e) => e.isIntersecting);
+                isVisibleRef.current = visible;
+                if (visible) startRaf();
+                else stopRaf();
+            },
+            { threshold: 0.01 }
+        );
+        io.observe(container);
+
+        return () => {
+            io.disconnect();
+            stopRaf();
+            container.removeEventListener("mouseenter", onEnter);
+            container.removeEventListener("mouseleave", onLeave);
+        };
     }, []);
 
     useEffect(() => {
@@ -304,8 +339,8 @@ export default function IntroAnimation({ scrollProgress }: IntroAnimationProps =
 
                 <div className="absolute z-0 flex flex-col items-center justify-center text-center pointer-events-none top-1/2 -translate-y-1/2">
                     <motion.h1
-                        initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
-                        animate={introPhase === "circle" && morphValue < 0.5 ? { opacity: 1 - morphValue * 2, y: 0, filter: "blur(0px)" } : { opacity: 0, filter: "blur(10px)" }}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={introPhase === "circle" && morphValue < 0.5 ? { opacity: 1 - morphValue * 2, y: 0 } : { opacity: 0 }}
                         transition={{ duration: 1 }}
                         className="text-2xl font-medium tracking-tight text-gray-800 md:text-4xl"
                     >

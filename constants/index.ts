@@ -22,27 +22,45 @@ export const PROJECTS = [
     category: "AI Coding Assistant",
     year: "2026",
     description:
+      "Experimental AI system for codebase understanding, file operations, artifact generation, and streaming responses.",
+    descriptionId:
       "Sistem AI eksperimental untuk pemahaman codebase, operasi file, generasi artefak, dan respons streaming.",
+    impact: "Multi-step tool execution & real-time streaming",
+    impactId: "Eksekusi multi-tool & streaming real-time",
+    link: "https://raizel-ai.vercel.app",
+    github: "https://github.com/ruchels/raizel-ai",
     tags: ["Next.js", "React", "TypeScript", "OpenAI SDK", "Tailwind CSS"],
     color: "#a78bfa",
   },
   {
     id: "02",
     title: "BAP Online",
-    category: "Sistem Administrasi Instansi",
+    category: "Government Administration System",
     year: "2026",
     description:
+      "Web-based investigation report (BAP) system for Kantor Imigrasi Kelas I TPI Tanjungpinang with Google Apps Script & Fonnte WhatsApp notifications.",
+    descriptionId:
       "Sistem berbasis web untuk Berita Acara Pemeriksaan Kantor Imigrasi Kelas I TPI Tanjungpinang dengan integrasi Google Apps Script & notifikasi Fonnte.",
+    impact: "Deployed in production · Automated WhatsApp alerts",
+    impactId: "Dipakai di instansi · Notifikasi WhatsApp otomatis",
+    link: "https://bap-online-inteldakimtpi.vercel.app",
+    github: "https://github.com/ruchels/bap-online-inteldakimtpi",
     tags: ["JavaScript", "HTML & CSS", "Google Apps Script", "Google Sheets"],
     color: "#f59e0b",
   },
   {
     id: "03",
     title: "SIMANTAP",
-    category: "Sistem Internal",
+    category: "Internal Operations Platform",
     year: "2026",
     description:
+      "Digital internal workflow & administration platform built for Kantor Imigrasi Kelas I TPI Tanjungpinang.",
+    descriptionId:
       "Platform digital alur operasional internal Kantor Imigrasi Kelas I TPI Tanjungpinang.",
+    impact: "Streamlined internal document tracking",
+    impactId: "Digitalisasi alur dokumen internal instansi",
+    link: "https://github.com/ruchels",
+    github: "https://github.com/ruchels",
     tags: ["JavaScript", "Web App", "Google Apps Script"],
     color: "#38bdf8",
   },
@@ -52,10 +70,26 @@ export const PROJECTS = [
     category: "Security Experiment",
     year: "2026",
     description:
+      "Cybersecurity experimentation tooling inspired by LKS Cyber Security competitions for vulnerability analysis and exploitation.",
+    descriptionId:
       "Tooling eksperimen keamanan siber terinspirasi dari kompetisi LKS Cyber Security untuk eksploitasi dan analisis kerentanan.",
+    impact: "Built for 7-domain CTF workflows",
+    impactId: "Dirancang untuk alur CTF 7 bidang keamanan",
+    link: "https://github.com/ruchels",
+    github: "https://github.com/ruchels",
     tags: ["Cybersecurity", "Python", "Scripting"],
     color: "#ef4444",
   },
+];
+
+export const CTF_DOMAINS = [
+  "Web Exploitation",
+  "Cryptography",
+  "Digital Forensics",
+  "Reverse Engineering",
+  "OSINT",
+  "Steganography",
+  "Binary Exploitation",
 ];
 
 export const SKILLS = [

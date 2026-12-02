@@ -18,12 +18,13 @@ const ScrollTiltedGridDemo = dynamic(() => import("@/components/ui/scroll-tilted
 const CardCarouselDemo = dynamic(() => import("@/components/ui/card-carousel-demo"));
 const LightRays = dynamic(() => import("@/components/ui/LightRays"));
 const ZoomParallaxDemo = dynamic(() => import("@/components/ui/zoom-parallax-demo"));
+const ImpactHighlights = dynamic(() => import("@/components/ui/ImpactHighlights"));
 const ProfileCard = dynamic(() => import("@/components/ui/ProfileCard"));
 const FooterDemo = dynamic(() => import("@/components/ui/footer-demo"));
 
 export default function Home() {
   return (
-    <main className="relative">
+    <main id="top" className="relative">
       <FrameToFullscreen
         titleComponent={
           <h1 className="text-4xl md:text-5xl font-semibold text-white mt-[4vh]">
@@ -75,7 +76,7 @@ export default function Home() {
         <ScrollWarpPortal
           voidColor="#050505"
           accent="#c8a882"
-          scrollDistance="+=170%"
+          scrollDistance="+=125%"
           label={
             <div className="flex flex-col items-center gap-4">
               <span className="text-xs font-bold uppercase tracking-[0.4em] opacity-70">
@@ -103,7 +104,7 @@ export default function Home() {
         voidColor="#050505"
         topColor="#0f0f0f"
         bottomColor="#1a1a1a"
-        scrollDistance="+=180%"
+        scrollDistance="+=130%"
         label={
           <div className="flex flex-col items-center gap-4">
             <span className="text-xs font-bold uppercase tracking-[0.4em] opacity-70">
@@ -161,6 +162,8 @@ export default function Home() {
       </section>
 
       <ZoomParallaxDemo />
+
+      <ImpactHighlights />
 
       <ScrollReveal className="w-full">
         <section id="contact" className="min-h-screen w-full flex items-center justify-center bg-black px-6 py-24">

@@ -866,7 +866,7 @@ export const VSCodePortfolio: React.FC = () => {
                     stackPosition="10%"
                     scaleEndPosition="5%"
                     baseScale={0.94}
-                    blurAmount={1.2}
+                    blurAmount={0}
                   >
                     {featuredProjects.map((p, i) => (
                       <ScrollStackItem key={i}>

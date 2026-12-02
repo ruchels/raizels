@@ -210,6 +210,9 @@ const ScrollStack = ({
   }, [updateCardTransforms]);
 
   const setupLenis = useCallback(() => {
+    const scroller = scrollerRef.current;
+    if (!useWindowScroll && !scroller) return;
+
     const baseOptions = {
       duration: 1.2,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -221,32 +224,55 @@ const ScrollStack = ({
       syncTouch: true,
       syncTouchLerp: 0.075,
     };
-    if (useWindowScroll) {
-      const lenis = new Lenis(baseOptions);
-      lenis.on("scroll", handleScroll);
-      const raf = (time: number) => {
-        lenis.raf(time);
-        animationFrameRef.current = requestAnimationFrame(raf);
-      };
-      animationFrameRef.current = requestAnimationFrame(raf);
-      lenisRef.current = lenis;
-      return lenis;
-    }
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
-    const lenis = new Lenis({
-      wrapper: scroller,
-      content: scroller.querySelector(".scroll-stack-inner") as HTMLElement,
-      ...baseOptions,
-    } as unknown as ConstructorParameters<typeof Lenis>[0]);
+
+    const lenis = useWindowScroll
+      ? new Lenis(baseOptions)
+      : new Lenis({
+          wrapper: scroller!,
+          content: scroller!.querySelector(".scroll-stack-inner") as HTMLElement,
+          ...baseOptions,
+        } as unknown as ConstructorParameters<typeof Lenis>[0]);
+
     lenis.on("scroll", handleScroll);
+    lenisRef.current = lenis;
+
+    let isVisible = true;
     const raf = (time: number) => {
+      if (!isVisible) {
+        animationFrameRef.current = null;
+        return;
+      }
       lenis.raf(time);
       animationFrameRef.current = requestAnimationFrame(raf);
     };
-    animationFrameRef.current = requestAnimationFrame(raf);
-    lenisRef.current = lenis;
-    return lenis;
+
+    const startRaf = () => {
+      if (animationFrameRef.current == null && isVisible) {
+        animationFrameRef.current = requestAnimationFrame(raf);
+      }
+    };
+
+    let io: IntersectionObserver | null = null;
+    if (scroller) {
+      io = new IntersectionObserver(
+        (entries) => {
+          isVisible = entries.some((e) => e.isIntersecting);
+          if (isVisible) startRaf();
+          else if (animationFrameRef.current != null) {
+            cancelAnimationFrame(animationFrameRef.current);
+            animationFrameRef.current = null;
+          }
+        },
+        { threshold: 0.01 }
+      );
+      io.observe(scroller);
+    }
+
+    startRaf();
+
+    return () => {
+      io?.disconnect();
+    };
   }, [handleScroll, useWindowScroll]);
 
   useLayoutEffect(() => {
@@ -264,17 +290,18 @@ const ScrollStack = ({
 
     cards.forEach((card, i) => {
       if (i < cards.length - 1) card.style.marginBottom = `${itemDistance}px`;
-      card.style.willChange = "transform, filter";
+      card.style.willChange = blurAmount > 0 ? "transform, filter" : "transform";
       card.style.transformOrigin = "top center";
       card.style.backfaceVisibility = "hidden";
       card.style.transform = "translateZ(0)";
       card.style.perspective = "1000px";
     });
 
-    setupLenis();
+    const cleanupObserver = setupLenis();
     updateCardTransforms();
 
     return () => {
+      cleanupObserver?.();
       if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
       if (lenisRef.current) lenisRef.current.destroy();
       stackCompletedRef.current = false;

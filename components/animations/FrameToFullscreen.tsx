@@ -47,6 +47,8 @@ export const FrameToFullscreen: React.FC<Props> = ({ titleComponent, children })
         const padBottom = vh * 0.06;
 
         // Pre-configure initial card transforms (scaled down and tilted)
+        // Note: Avoid animating borderWidth/padding during scrub because that
+        // forces a full layout reflow of VSCodePortfolio on every scroll frame.
         gsap.set(frameRef.current, {
           transformPerspective: 1600,
           transformOrigin: "50% 100%",
@@ -54,13 +56,11 @@ export const FrameToFullscreen: React.FC<Props> = ({ titleComponent, children })
           scaleX: startScaleX * 0.86,
           scaleY: startScaleY * 0.86,
           y: 70 - padBottom,
-          borderWidth: 4,
-          padding: 16,
           borderRadius: 28,
         });
 
         gsap.set(innerRef.current, {
-          borderRadius: 16,
+          borderRadius: 20,
         });
 
         const tl = gsap.timeline({
@@ -110,8 +110,6 @@ export const FrameToFullscreen: React.FC<Props> = ({ titleComponent, children })
             scaleY: 1,
             y: 0,
             borderRadius: 0,
-            borderWidth: 0,
-            padding: 0,
             duration: 0.3,
             ease: "power3.inOut",
           },
@@ -176,14 +174,13 @@ export const FrameToFullscreen: React.FC<Props> = ({ titleComponent, children })
 
           <div
             ref={frameRef}
-            className="absolute left-0 bottom-0 bg-[#222222] border-[#6C6C6C] shadow-2xl"
+            className="absolute left-0 bottom-0 bg-[#222222] shadow-2xl"
             style={{
               width: "100vw",
               height: "100vh",
-              borderStyle: "solid",
               boxShadow:
                 "0 0 #0000004d, 0 9px 20px #0000004a, 0 37px 37px #00000042, 0 84px 50px #00000026, 0 149px 60px #0000000a",
-              willChange: "transform, borderRadius",
+              willChange: "transform",
               backfaceVisibility: "hidden",
               WebkitBackfaceVisibility: "hidden",
               transformStyle: "preserve-3d",
@@ -193,7 +190,7 @@ export const FrameToFullscreen: React.FC<Props> = ({ titleComponent, children })
               ref={innerRef}
               className="relative w-full h-full overflow-hidden bg-zinc-900"
               style={{
-                willChange: "transform, borderRadius",
+                willChange: "transform",
                 backfaceVisibility: "hidden",
                 WebkitBackfaceVisibility: "hidden",
               }}

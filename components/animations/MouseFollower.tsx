@@ -102,10 +102,9 @@ export function MouseFollower() {
         style={{ x, y, translateX: "-50%", translateY: "-50%" }}
       >
         <motion.div
-          className="rounded-full bg-white"
+          className="w-8 h-8 rounded-full bg-white will-change-transform"
           animate={{
-            width: isHovering ? 50 : 32,
-            height: isHovering ? 50 : 32,
+            scale: isHovering ? 1.56 : 1,
             opacity: isVisible ? 1 : 0,
           }}
           transition={{ type: "spring", stiffness: 300, damping: 25 }}

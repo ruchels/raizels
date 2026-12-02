@@ -4,7 +4,6 @@ import {
   motion,
   useScroll,
   useTransform,
-  useMotionTemplate,
   useReducedMotion,
   cubicBezier,
 } from "framer-motion";
@@ -179,11 +178,10 @@ function Tile({
 
   const reduce = useReducedMotion();
   const sign = side === "L" ? -1 : 1;
-  const { aspectRatio, perspective, maxTilt, maxBlur, rounded } = config;
+  const { aspectRatio, perspective, maxTilt, rounded } = config;
 
-  const blur = useTransform(p, [0, 0.5, 1], [maxBlur, 0, maxBlur], { ease: focusEase });
-  const bright = useTransform(p, [0, 0.5, 1], [0, 1, 0], { ease: focusEase });
-  const contrast = useTransform(p, [0, 0.5, 1], [4, 1, 4], { ease: focusEase });
+  // Use GPU-composited opacity instead of dynamic `filter: blur(...)` to keep scroll at 60fps
+  const opacity = useTransform(p, [0, 0.5, 1], [0.15, 1, 0.15], { ease: focusEase });
 
   const ty = useTransform(p, [0, 0.5, 1], ["100%", "0%", "-100%"], { ease: focusEase });
   const tz = useTransform(p, [0, 0.5, 1], [300, 0, 300], { ease: focusEase });
@@ -195,8 +193,6 @@ function Tile({
   const sk = useTransform(p, [0, 0.5, 1], [sign * 20, 0, -sign * 20], { ease: focusEase });
 
   const innerSY = useTransform(p, [0, 0.5, 1], [1.8, 1, 1.8], { ease: focusEase });
-
-  const filter = useMotionTemplate`blur(${blur}px) brightness(${bright}) contrast(${contrast})`;
 
   const topAlign = isContain(src);
   const bgPosition = topAlign ? "center top" : "center";
@@ -225,11 +221,11 @@ function Tile({
       style={{ perspective, willChange: "transform" }}
     >
       <motion.div
-        className="relative w-full overflow-hidden will-change-[filter,transform]"
+        className="relative w-full overflow-hidden will-change-transform"
         style={{
           aspectRatio,
           borderRadius: rounded,
-          filter,
+          opacity,
           x: tx,
           y: ty,
           z: tz,
